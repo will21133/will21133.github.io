@@ -96,9 +96,9 @@ for (const x of tools) {
   x.date = rel?.published_at?.slice(0, 10) ?? null;
   const find = (re) => rel?.assets?.find((a) => re.test(a.name))?.browser_download_url;
   x.files = { mac1: find(/arm64.*\.dmg$/), mac2: find(/(x86_64|x64|intel).*\.dmg$/i), win: find(/\.exe$/) };
-  const icon = await get(raw(x.id, 'src-tauri/icons/128x128.png'));
+  const icon = await get(raw(x.id, x.icon ?? 'src-tauri/icons/128x128.png'));
   mkdirSync(join(OUT, 'img', x.id), { recursive: true });
-  if (icon) writeFileSync(join(OUT, 'img', x.id, 'icon.png'), Buffer.from(await icon.arrayBuffer()));
+  if (icon) writeFileSync(join(OUT, 'img', x.id, (x.iconFile = `icon.${(x.icon ?? '.png').split('.').pop()}`)), Buffer.from(await icon.arrayBuffer()));
   for (const l of ['en', 'zh']) {
     const file = l === 'en' ? 'README.md' : 'docs/README.zh-CN.md';
     const r = await get(raw(x.id, file));
@@ -122,11 +122,11 @@ for (const l of ['en', 'zh']) {
     const path = `${base}${x.id}/`;
     urls.push({ path, date: x.date });
     const links = [['mac1', t.mac1], ['mac2', t.mac2], ['win', t.win]].filter(([k]) => x.files[k]);
-    const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: x.name, description: c.line, applicationCategory: x.category, operatingSystem: 'macOS, Windows', url: `${SITE}${path}`, ...(x.version ? { softwareVersion: x.version, datePublished: x.date } : {}), ...(c.shot ? { screenshot: `${SITE}${c.shot.src}` } : {}), downloadUrl: `https://github.com/${OWNER}/${x.id}/releases/latest`, license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: `https://github.com/${OWNER}/${x.id}` };
+    const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: x.name, description: c.line, applicationCategory: x.category, operatingSystem: 'macOS, Windows', url: `${SITE}${path}`, ...(x.version ? { softwareVersion: x.version, datePublished: x.date } : {}), ...(c.shot ? { screenshot: `${SITE}${c.shot.src}` } : {}), downloadUrl: `https://github.com/${OWNER}/${x.id}/releases/latest`, license: x.license ?? 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: `https://github.com/${OWNER}/${x.id}` };
     const qa = c.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : [];
     write(`${path.slice(1)}index.html`, page(l, {
       path, title: c.title, desc: `${c.line} ${t.free}`, kw: c.kw, ld: [app, ...qa], alt: { en: `/${x.id}/`, zh: `/zh/${x.id}/` }, image: c.shot?.src,
-      main: `<section class="hero"><img class="icon" src="/img/${x.id}/icon.png" width="72" height="72" alt=""><div><h1>${esc(x.name)}</h1><p class="lead">${esc(c.line)}</p></div></section>
+      main: `<section class="hero"><img class="icon" src="/img/${x.id}/${x.iconFile}" width="72" height="72" alt=""><div><h1>${esc(x.name)}</h1><p class="lead">${esc(c.line)}</p></div></section>
 <section class="get" id="get">${links.length ? `<div class="buttons">${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small">${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
 ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : ''}
 <article>${c.html}</article>
@@ -140,7 +140,7 @@ ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : '
     path: base, title: l === 'zh' ? '免费开源的科研软件：绘图、统计、质性分析、数据清洗（Mac 和 Windows）' : 'Free, open-source research software for Mac and Windows', desc: lead, alt: { en: '/', zh: '/zh/' }, image: '/img/plotsmith/screenshot.jpg',
     ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE}${base}${x.id}/` })) }],
     main: `<section class="intro"><h1>${h1}</h1><p class="lead">${lead}</p></section>
-<ul class="tools">${tools.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/icon.png" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em><span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`,
+<ul class="tools">${tools.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/${x.iconFile}" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em><span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`,
   }));
 }
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u.path}</loc>${u.date ? `<lastmod>${u.date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
