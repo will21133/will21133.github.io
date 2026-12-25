@@ -1,0 +1,151 @@
+// Builds the site from the README files and the latest releases of the projects. No dependencies: node build.mjs
+import { mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+
+const OWNER = 'will21133';
+const SITE = `https://${OWNER}.github.io`;
+const OUT = 'public';
+const token = process.env.GITHUB_TOKEN;
+const H = { 'User-Agent': 'site-build', ...(token ? { Authorization: `Bearer ${token}` } : {}) };
+const get = async (url, o = {}) => {
+  for (let k = 0; ; k++) {
+    const r = await fetch(url, { ...o, headers: { ...H, ...o.headers } });
+    if (r.ok) return r;
+    if (r.status === 404) return null;
+    if (k === 3) throw new Error(`${r.status} ${url}`);
+    await new Promise((f) => setTimeout(f, 2000 * (k + 1)));
+  }
+};
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const write = (path, text) => { const f = join(OUT, path); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, text); };
+const raw = (id, path) => `https://raw.githubusercontent.com/${OWNER}/${id}/main/${path}`;
+
+const T = {
+  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', win: 'Windows 10 / 11', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.' },
+  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', win: 'Windows 10 / 11', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。' },
+};
+
+/** README without its own heading, badges and links to the other projects: the page has these itself. */
+function body(md) {
+  let s = md.replace(/\r/g, '');
+  const first = s.search(/^## /m);
+  const shot = s.slice(0, first).match(/!\[([^\]]*)\]\(([^)]+)\)/);
+  // What the README says before its first heading, after the picture and the badges are gone
+  const intro = s.slice(0, first).replace(/<(p|h1)[\s\S]*?<\/\1>/g, '').replace(/^# .*$/m, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && !/^\[[^\]]+\]\([^)]+\)( · \[[^\]]+\]\([^)]+\))*$/.test(x) && !/^> /.test(x)).join('\n\n');
+  s = s.slice(first);
+  s = s.replace(/^## (Related tools|相关工具|其他工具)\n[\s\S]*?(?=^## |$(?![\s\S]))/gm, '');
+  return { shot: shot ? { alt: shot[1], src: shot[2] } : null, md: `${intro}\n\n${s}` };
+}
+/** Questions and answers of the FAQ part, for search engines. */
+function faq(md) {
+  const part = md.match(/^## (?:FAQ|常见问题)[^\n]*\n([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] ?? '';
+  const plain = (x) => x.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*`\\]/g, '').replace(/\s+/g, ' ').trim();
+  return [...part.matchAll(/\*\*([^*\n]+[?？])\*\*\s*([\s\S]*?)(?=\n\s*\*\*[^*\n]+[?？]\*\*|$(?![\s\S]))/g)].map((m) => ({ q: plain(m[1]), a: plain(m[2]) })).filter((x) => x.a);
+}
+async function html(md, id, dir) {
+  const r = await get('https://api.github.com/markdown', { method: 'POST', body: JSON.stringify({ text: md, mode: 'gfm', context: `${OWNER}/${id}` }) });
+  let h = await r.text();
+  const abs = (u) => (/^(https?:|#|mailto:)/.test(u) ? u : new URL(u, `https://x/${dir}`).pathname.slice(1));
+  const imgs = [];
+  h = h.replace(/<a [^>]*href="([^"]+)"[^>]*>(<img [^>]*>)<\/a>/g, (m, u, img) => (/camo|raw\.githubusercontent|^[^h]/.test(u) || u.includes('/blob/') ? img : m));
+  h = h.replace(/(<img [^>]*?)src="([^"]+)"/g, (m, a, u) => { const k = u.replace(new RegExp(`^https://(github\\.com/${OWNER}/${id}/(raw|blob)/main|raw\\.githubusercontent\\.com/${OWNER}/${id}/main)/`), ''); if (/^https?:/.test(k)) return m; const p = abs(k); imgs.push(p); return `${a}loading="lazy" src="/img/${id}/${p.split('/').pop()}"`; });
+  h = h.replace(/href="([^"]+)"/g, (m, u) => (/^(https?:|#|mailto:|\/img)/.test(u) ? m : `href="https://github.com/${OWNER}/${id}/blob/main/${abs(u)}"`));
+  const seen = new Set();
+  h = h.replace(/<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/g, (m, n, a, t) => { let s = t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-'); while (seen.has(s)) s += '-1'; seen.add(s); return `<h${n} id="${s}">${t}</h${n}>`; });
+  h = h.replace(/<table/g, '<div class="scroll"><table').replace(/<\/table>/g, '</table></div>');
+  return { h, imgs };
+}
+
+const CSS = readFileSync('style.css', 'utf8');
+function page(l, { path, title, desc, kw, ld, main, alt, image }) {
+  const t = T[l];
+  return `<!DOCTYPE html>
+<html lang="${t.lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${kw ? `<meta name="keywords" content="${esc(kw)}">\n` : ''}<link rel="canonical" href="${SITE}${path}">
+<link rel="alternate" hreflang="en" href="${SITE}${alt.en}">
+<link rel="alternate" hreflang="zh" href="${SITE}${alt.zh}">
+<link rel="alternate" hreflang="x-default" href="${SITE}${alt.en}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${SITE}${path}">
+${image ? `<meta property="og:image" content="${SITE}${image}">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}<link rel="icon" href="/img/plotsmith/icon.png">
+<style>${CSS}</style>
+${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
+</head>
+<body>
+<header class="bar"><a href="${l === 'zh' ? '/zh/' : '/'}">${t.home}</a><nav><a href="https://github.com/${OWNER}">GitHub</a><a href="${l === 'zh' ? alt.en : alt.zh}" hreflang="${l === 'zh' ? 'en' : 'zh'}">${t.other}</a></nav></header>
+<main>
+${main}
+</main>
+</body>
+</html>
+`;
+}
+
+const tools = JSON.parse(readFileSync('tools.json', 'utf8'));
+rmSync(OUT, { recursive: true, force: true });
+for (const x of tools) {
+  const rel = await (await get(`https://api.github.com/repos/${OWNER}/${x.id}/releases/latest`))?.json();
+  x.version = rel?.tag_name?.replace(/^v/, '') ?? null;
+  x.date = rel?.published_at?.slice(0, 10) ?? null;
+  const find = (re) => rel?.assets?.find((a) => re.test(a.name))?.browser_download_url;
+  x.files = { mac1: find(/arm64.*\.dmg$/), mac2: find(/(x86_64|x64|intel).*\.dmg$/i), win: find(/\.exe$/) };
+  const icon = await get(raw(x.id, 'src-tauri/icons/128x128.png'));
+  mkdirSync(join(OUT, 'img', x.id), { recursive: true });
+  if (icon) writeFileSync(join(OUT, 'img', x.id, 'icon.png'), Buffer.from(await icon.arrayBuffer()));
+  for (const l of ['en', 'zh']) {
+    const file = l === 'en' ? 'README.md' : 'docs/README.zh-CN.md';
+    const r = await get(raw(x.id, file));
+    if (!r) throw new Error(`${x.id}: no ${file}`);
+    const b = body(await r.text());
+    const dir = l === 'en' ? '' : 'docs/';
+    const { h, imgs } = await html(b.md, x.id, dir);
+    const shot = b.shot ? new URL(b.shot.src, `https://x/${dir}`).pathname.slice(1) : null;
+    for (const p of new Set([...imgs, ...(shot ? [shot] : [])])) { const i = await get(raw(x.id, p)); if (i) writeFileSync(join(OUT, 'img', x.id, p.split('/').pop()), Buffer.from(await i.arrayBuffer())); else console.warn(`${x.id}: no image ${p}`); }
+    x[l] = { ...x[l], html: h, faq: faq(b.md), shot: shot ? { src: `/img/${x.id}/${shot.split('/').pop()}`, alt: b.shot.alt } : null };
+  }
+  console.log(x.id, x.version, Object.values(x.files).filter(Boolean).length, 'installers', x.en.faq.length, 'questions');
+}
+
+const urls = [];
+for (const l of ['en', 'zh']) {
+  const t = T[l];
+  const base = l === 'zh' ? '/zh/' : '/';
+  for (const x of tools) {
+    const c = x[l];
+    const path = `${base}${x.id}/`;
+    urls.push({ path, date: x.date });
+    const links = [['mac1', t.mac1], ['mac2', t.mac2], ['win', t.win]].filter(([k]) => x.files[k]);
+    const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: x.name, description: c.line, applicationCategory: x.category, operatingSystem: 'macOS, Windows', url: `${SITE}${path}`, ...(x.version ? { softwareVersion: x.version, datePublished: x.date } : {}), ...(c.shot ? { screenshot: `${SITE}${c.shot.src}` } : {}), downloadUrl: `https://github.com/${OWNER}/${x.id}/releases/latest`, license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: `https://github.com/${OWNER}/${x.id}` };
+    const qa = c.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : [];
+    write(`${path.slice(1)}index.html`, page(l, {
+      path, title: c.title, desc: `${c.line} ${t.free}`, kw: c.kw, ld: [app, ...qa], alt: { en: `/${x.id}/`, zh: `/zh/${x.id}/` }, image: c.shot?.src,
+      main: `<section class="hero"><img class="icon" src="/img/${x.id}/icon.png" width="72" height="72" alt=""><div><h1>${esc(x.name)}</h1><p class="lead">${esc(c.line)}</p></div></section>
+<section class="get" id="get">${links.length ? `<div class="buttons">${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small">${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
+${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : ''}
+<article>${c.html}</article>
+<section class="more"><h2>${t.more}</h2><ul>${tools.filter((y) => y !== x).map((y) => `<li><a href="${base}${y.id}/">${esc(y.name)}</a> ${esc(y[l].short)}</li>`).join('')}</ul></section>`,
+    }));
+  }
+  const h1 = l === 'zh' ? '给学生和研究者的免费软件' : 'Free software for students and researchers';
+  const lead = l === 'zh' ? '用来替代昂贵或老旧的科研软件。Mac 和 Windows 都能用，离线运行，开源，还可以通过 MCP 让 Claude 等 AI 助手直接操作。' : 'Open-source replacements for expensive or ageing research software. They run on Mac and Windows, work offline, and AI assistants such as Claude can use them through MCP.';
+  urls.push({ path: base, date: null });
+  write(`${base.slice(1)}index.html`, page(l, {
+    path: base, title: l === 'zh' ? '免费开源的科研软件：绘图、统计、质性分析、数据清洗（Mac 和 Windows）' : 'Free, open-source research software for Mac and Windows', desc: lead, alt: { en: '/', zh: '/zh/' }, image: '/img/plotsmith/screenshot.jpg',
+    ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE}${base}${x.id}/` })) }],
+    main: `<section class="intro"><h1>${h1}</h1><p class="lead">${lead}</p></section>
+<ul class="tools">${tools.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/icon.png" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em><span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`,
+  }));
+}
+write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u.path}</loc>${u.date ? `<lastmod>${u.date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write('llms.txt', `# Free research software by ${OWNER}\n\n> Free, open-source desktop programs for research on macOS and Windows. They work offline, and each has an MCP server so that AI assistants can operate it.\n\n## Programs\n\n${tools.map((x) => `- [${x.name}](${SITE}/${x.id}/): ${x.en.line} Source and installers: https://github.com/${OWNER}/${x.id}`).join('\n')}\n`);
+write('404.html', page('en', { path: '/404.html', title: 'Page not found', desc: 'Page not found', ld: [], alt: { en: '/', zh: '/zh/' }, main: '<section class="intro"><h1>There is no page here</h1><p class="lead"><a href="/">See all tools</a> · <a href="/zh/">查看全部工具</a></p></section>' }));
+write('.nojekyll', '');
+console.log(urls.length, 'pages');
