@@ -33,7 +33,7 @@ function body(md) {
   // What the README says before its first heading, after the picture and the badges are gone
   const intro = s.slice(0, first).replace(/<(p|h1)[\s\S]*?<\/\1>/g, '').replace(/^# .*$/m, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && !/^\[[^\]]+\]\([^)]+\)( · \[[^\]]+\]\([^)]+\))*$/.test(x) && !/^> /.test(x)).join('\n\n');
   s = s.slice(first);
-  s = s.replace(/^## (Related tools|相关工具|其他工具)\n[\s\S]*?(?=^## |$(?![\s\S]))/gm, '');
+  s = s.replace(/^## (Related|Related tools|相关工具|相关项目|其他工具)\n[\s\S]*?(?=^## |$(?![\s\S]))/gm, '');
   return { shot: shot ? { alt: shot[1], src: shot[2] } : null, md: `${intro}\n\n${s}` };
 }
 /** Questions and answers of the FAQ part, for search engines. */
