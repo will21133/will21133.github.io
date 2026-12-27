@@ -21,8 +21,8 @@ const write = (path, text) => { const f = join(OUT, path); mkdirSync(dirname(f),
 const raw = (id, path) => `https://raw.githubusercontent.com/${OWNER}/${id}/main/${path}`;
 
 const T = {
-  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', win: 'Windows 10 / 11', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.' },
-  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', win: 'Windows 10 / 11', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。' },
+  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.' },
+  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。' },
 };
 
 /** README without its own heading, badges and links to the other projects: the page has these itself. */
@@ -95,7 +95,7 @@ for (const x of tools) {
   x.version = rel?.tag_name?.replace(/^v/, '') ?? null;
   x.date = rel?.published_at?.slice(0, 10) ?? null;
   const find = (re) => rel?.assets?.find((a) => re.test(a.name))?.browser_download_url;
-  x.files = { mac1: find(/arm64.*\.dmg$/), mac2: find(/(x86_64|x64|intel).*\.dmg$/i), win: find(/\.exe$/) };
+  x.files = { mac1: find(/arm64.*\.dmg$/), mac2: find(/(x86_64|x64|intel).*\.dmg$/i), win: find(/\.exe$/), deb: find(/\.deb$/), appimage: find(/\.AppImage$/) };
   const icon = await get(raw(x.id, x.icon ?? 'src-tauri/icons/128x128.png'));
   mkdirSync(join(OUT, 'img', x.id), { recursive: true });
   if (icon) writeFileSync(join(OUT, 'img', x.id, (x.iconFile = `icon.${(x.icon ?? '.png').split('.').pop()}`)), Buffer.from(await icon.arrayBuffer()));
@@ -121,8 +121,8 @@ for (const l of ['en', 'zh']) {
     const c = x[l];
     const path = `${base}${x.id}/`;
     urls.push({ path, date: x.date });
-    const links = [['mac1', t.mac1], ['mac2', t.mac2], ['win', t.win]].filter(([k]) => x.files[k]);
-    const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: x.name, description: c.line, applicationCategory: x.category, operatingSystem: 'macOS, Windows', url: `${SITE}${path}`, ...(x.version ? { softwareVersion: x.version, datePublished: x.date } : {}), ...(c.shot ? { screenshot: `${SITE}${c.shot.src}` } : {}), downloadUrl: `https://github.com/${OWNER}/${x.id}/releases/latest`, license: x.license ?? 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: `https://github.com/${OWNER}/${x.id}` };
+    const links = [['mac1', t.mac1], ['mac2', t.mac2], ['win', t.win], ['deb', t.deb], ['appimage', t.appimage]].filter(([k]) => x.files[k]);
+    const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: x.name, description: c.line, applicationCategory: x.category, operatingSystem: `macOS, Windows${x.files.deb ? ', Linux' : ''}`, url: `${SITE}${path}`, ...(x.version ? { softwareVersion: x.version, datePublished: x.date } : {}), ...(c.shot ? { screenshot: `${SITE}${c.shot.src}` } : {}), downloadUrl: `https://github.com/${OWNER}/${x.id}/releases/latest`, license: x.license ?? 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: `https://github.com/${OWNER}/${x.id}` };
     const qa = c.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : [];
     write(`${path.slice(1)}index.html`, page(l, {
       path, title: c.title, desc: `${c.line} ${t.free}`, kw: c.kw, ld: [app, ...qa], alt: { en: `/${x.id}/`, zh: `/zh/${x.id}/` }, image: c.shot?.src,
