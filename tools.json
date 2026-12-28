@@ -176,5 +176,21 @@
    "short": "游戏素材版权",
    "line": "列出游戏里的图片、声音、字体、模型和代码库，指出哪些不能发布、哪些来源不明，并生成致谢名单。"
   }
+ },
+ {
+  "id": "glitchsmith",
+  "name": "Glitchsmith",
+  "category": "DeveloperApplication",
+  "en": {
+   "title": "Glitchsmith: automatic bug finder and testing tool for HTML5, canvas and WebGL games",
+   "short": "Testing web games",
+   "line": "Robots play your web game, find crashes, hangs and broken saved games, and give the steps that bring each bug back, with the line of code.",
+   "kw": "html5 game testing, web game bug finder, monkey testing canvas game, gremlins.js alternative, automated playtesting"
+  },
+  "zh": {
+   "title": "Glitchsmith：网页游戏自动找错工具（HTML5、canvas、WebGL 小游戏测试）",
+   "short": "网页游戏测试",
+   "line": "让机器人玩你的网页游戏，找出报错、卡死和坏存档，每个错误都附上重现步骤和代码位置。"
+  }
  }
 ]
