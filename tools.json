@@ -144,7 +144,7 @@
   }
  },
  {
-  "id": "maestro",
+  "id": "maestro", "other": true,
   "name": "Maestro",
   "category": "MultimediaApplication",
   "icon": "maestro/app/static/icon.svg",
@@ -162,7 +162,7 @@
   }
  },
  {
-  "id": "rightsmith",
+  "id": "rightsmith", "other": true,
   "name": "Rightsmith",
   "category": "DeveloperApplication",
   "en": {
@@ -178,7 +178,7 @@
   }
  },
  {
-  "id": "glitchsmith",
+  "id": "glitchsmith", "other": true,
   "name": "Glitchsmith",
   "category": "DeveloperApplication",
   "en": {
@@ -192,5 +192,22 @@
    "short": "网页游戏测试",
    "line": "让机器人玩你的网页游戏，找出报错、卡死和坏存档，每个错误都附上重现步骤和代码位置。"
   }
- }
+ },
+  {
+    "id": "orbitdeck", "other": true,
+    "name": "Orbitdeck",
+    "category": "UtilitiesApplication",
+    "readmeZh": "README.zh-CN.md",
+    "en": {
+      "title": "Orbitdeck: free sci-fi terminal and system monitor for Mac, Windows and Linux, for those who miss eDEX-UI",
+      "short": "Sci-fi terminal",
+      "line": "A real terminal and system monitor that shows your computer as a star system, a deep sea or a night city, with your AI coding agents as ships in it.",
+      "kw": "edex-ui alternative, sci-fi terminal, system monitor mac, claude code monitor, ai agent dashboard"
+    },
+    "zh": {
+      "title": "Orbitdeck：免费开源的科幻终端和系统监视器（Mac、Windows、Linux，适合怀念 eDEX-UI 的人）",
+      "short": "科幻终端",
+      "line": "真正能用的终端和系统监视器，把电脑显示成星系、深海或夜城，AI 编程助手是其中的飞船。"
+    }
+  }
 ]

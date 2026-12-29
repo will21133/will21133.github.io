@@ -31,3 +31,5 @@ blockquote{margin:16px 0;padding:2px 18px;border-left:1px solid var(--line);colo
 .tools a:hover b{color:var(--accent)}
 .more ul{list-style:none;padding:0;columns:2 300px}.more li{padding:4px 0;color:var(--soft);break-inside:avoid}
 @media (max-width:560px){.hero{flex-direction:column;gap:14px}}
+
+.group { margin: 56px 0 18px; font-size: 1.35rem; }

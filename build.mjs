@@ -21,8 +21,8 @@ const write = (path, text) => { const f = join(OUT, path); mkdirSync(dirname(f),
 const raw = (id, path) => `https://raw.githubusercontent.com/${OWNER}/${id}/main/${path}`;
 
 const T = {
-  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.' },
-  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。' },
+  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', mac: 'Mac, Apple silicon and Intel', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', arm: 'Files for Windows and Linux on ARM are on the releases page.', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.' },
+  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', mac: 'Mac，Apple 和 Intel 芯片通用', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', arm: 'ARM 芯片的 Windows 和 Linux 版在 GitHub 发布页。', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。' },
 };
 
 /** README without its own heading, badges and links to the other projects: the page has these itself. */
@@ -31,7 +31,7 @@ function body(md) {
   const first = s.search(/^## /m);
   const shot = s.slice(0, first).match(/!\[([^\]]*)\]\(([^)]+)\)/);
   // What the README says before its first heading, after the picture and the badges are gone
-  const intro = s.slice(0, first).replace(/<(p|h1)[\s\S]*?<\/\1>/g, '').replace(/^# .*$/m, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && !/^\[[^\]]+\]\([^)]+\)( · \[[^\]]+\]\([^)]+\))*$/.test(x) && !/^> /.test(x)).join('\n\n');
+  const intro = s.slice(0, first).replace(/<(p|h1)[\s\S]*?<\/\1>/g, '').replace(/^# .*$/m, '').replace(/!\[[^\]]*\]\([^)]+\)/g, '').split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && !/^\*\*(English|简体中文)\*\* · |^\[[^\]]+\]\([^)]+\) · \*\*/.test(x) && !/^\[[^\]]+\]\([^)]+\)( · \[[^\]]+\]\([^)]+\))*$/.test(x) && !/^> /.test(x)).join('\n\n');
   s = s.slice(first);
   s = s.replace(/^## (Related|Related tools|相关工具|相关项目|其他工具)\n[\s\S]*?(?=^## |$(?![\s\S]))/gm, '');
   return { shot: shot ? { alt: shot[1], src: shot[2] } : null, md: `${intro}\n\n${s}` };
@@ -95,16 +95,18 @@ for (const x of tools) {
   x.version = rel?.tag_name?.replace(/^v/, '') ?? null;
   x.date = rel?.published_at?.slice(0, 10) ?? null;
   const find = (re) => rel?.assets?.find((a) => re.test(a.name))?.browser_download_url;
-  x.files = { mac1: find(/arm64.*\.dmg$/), mac2: find(/(x86_64|x64|intel).*\.dmg$/i), win: find(/\.exe$/), deb: find(/\.deb$/), appimage: find(/\.AppImage$/) };
+  // Files for the common processors; those for Windows and Linux on ARM are on the releases page
+  x.files = { mac: find(/universal.*\.dmg$/), mac1: find(/arm64.*\.dmg$/), mac2: find(/(x86_64|x64|intel).*\.dmg$/i), win: find(/x64.*\.exe$/i) ?? find(/\.exe$/), deb: find(/amd64\.deb$/), appimage: find(/amd64\.AppImage$/) };
+  x.arm = !!find(/arm64.*\.exe$/);
   const icon = await get(raw(x.id, x.icon ?? 'src-tauri/icons/128x128.png'));
   mkdirSync(join(OUT, 'img', x.id), { recursive: true });
   if (icon) writeFileSync(join(OUT, 'img', x.id, (x.iconFile = `icon.${(x.icon ?? '.png').split('.').pop()}`)), Buffer.from(await icon.arrayBuffer()));
   for (const l of ['en', 'zh']) {
-    const file = l === 'en' ? 'README.md' : 'docs/README.zh-CN.md';
+    const file = l === 'en' ? 'README.md' : (x.readmeZh ?? 'docs/README.zh-CN.md');
     const r = await get(raw(x.id, file));
     if (!r) throw new Error(`${x.id}: no ${file}`);
     const b = body(await r.text());
-    const dir = l === 'en' ? '' : 'docs/';
+    const dir = file.includes('/') ? 'docs/' : '';
     const { h, imgs } = await html(b.md, x.id, dir);
     const shot = b.shot ? new URL(b.shot.src, `https://x/${dir}`).pathname.slice(1) : null;
     for (const p of new Set([...imgs, ...(shot ? [shot] : [])])) { const i = await get(raw(x.id, p)); if (i) writeFileSync(join(OUT, 'img', x.id, p.split('/').pop()), Buffer.from(await i.arrayBuffer())); else console.warn(`${x.id}: no image ${p}`); }
@@ -121,18 +123,19 @@ for (const l of ['en', 'zh']) {
     const c = x[l];
     const path = `${base}${x.id}/`;
     urls.push({ path, date: x.date });
-    const links = [['mac1', t.mac1], ['mac2', t.mac2], ['win', t.win], ['deb', t.deb], ['appimage', t.appimage]].filter(([k]) => x.files[k]);
+    const links = [['mac', t.mac], ['mac1', t.mac1], ['mac2', t.mac2], ['win', t.win], ['deb', t.deb], ['appimage', t.appimage]].filter(([k]) => x.files[k]);
     const app = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: x.name, description: c.line, applicationCategory: x.category, operatingSystem: `macOS, Windows${x.files.deb ? ', Linux' : ''}`, url: `${SITE}${path}`, ...(x.version ? { softwareVersion: x.version, datePublished: x.date } : {}), ...(c.shot ? { screenshot: `${SITE}${c.shot.src}` } : {}), downloadUrl: `https://github.com/${OWNER}/${x.id}/releases/latest`, license: x.license ?? 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: `https://github.com/${OWNER}/${x.id}` };
     const qa = c.faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : [];
     write(`${path.slice(1)}index.html`, page(l, {
       path, title: c.title, desc: `${c.line} ${t.free}`, kw: c.kw, ld: [app, ...qa], alt: { en: `/${x.id}/`, zh: `/zh/${x.id}/` }, image: c.shot?.src,
       main: `<section class="hero"><img class="icon" src="/img/${x.id}/${x.iconFile}" width="72" height="72" alt=""><div><h1>${esc(x.name)}</h1><p class="lead">${esc(c.line)}</p></div></section>
-<section class="get" id="get">${links.length ? `<div class="buttons">${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small">${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
+<section class="get" id="get">${links.length ? `<div class="buttons">${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small">${x.arm ? `${t.arm} ` : ''}${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
 ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : ''}
 <article>${c.html}</article>
 <section class="more"><h2>${t.more}</h2><ul>${tools.filter((y) => y !== x).map((y) => `<li><a href="${base}${y.id}/">${esc(y.name)}</a> ${esc(y[l].short)}</li>`).join('')}</ul></section>`,
     }));
   }
+  const list = (ts) => `<ul class="tools">${ts.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/${x.iconFile}" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em><span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`;
   const h1 = l === 'zh' ? '给学生和研究者的免费软件' : 'Free software for students and researchers';
   const lead = l === 'zh' ? '用来替代昂贵或老旧的科研软件。Mac 和 Windows 都能用，离线运行，开源，还可以通过 MCP 让 Claude 等 AI 助手直接操作。' : 'Open-source replacements for expensive or ageing research software. They run on Mac and Windows, work offline, and AI assistants such as Claude can use them through MCP.';
   urls.push({ path: base, date: null });
@@ -140,7 +143,9 @@ ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : '
     path: base, title: l === 'zh' ? '免费开源的科研软件：绘图、统计、质性分析、数据清洗（Mac 和 Windows）' : 'Free, open-source research software for Mac and Windows', desc: lead, alt: { en: '/', zh: '/zh/' }, image: '/img/plotsmith/screenshot.jpg',
     ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE}${base}${x.id}/` })) }],
     main: `<section class="intro"><h1>${h1}</h1><p class="lead">${lead}</p></section>
-<ul class="tools">${tools.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/${x.iconFile}" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em><span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`,
+${list(tools.filter((x) => !x.other))}
+<h2 class="group">${l === 'zh' ? '其他：做游戏的工具和终端' : 'Also: for making games, and a terminal'}</h2>
+${list(tools.filter((x) => x.other))}`,
   }));
 }
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u.path}</loc>${u.date ? `<lastmod>${u.date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
