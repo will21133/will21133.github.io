@@ -6,13 +6,13 @@
   "en": {
    "title": "Plotsmith: free scientific plotting and curve fitting for Mac and Windows",
    "short": "Scientific figures",
-   "line": "Publication-ready figures with error bars and curve fits from pasted data. A free alternative to Origin and GraphPad Prism.",
+   "line": "Publication-ready figures from Excel files or pasted data: error bars, curve fits, tests between groups. A free alternative to Origin and GraphPad Prism.",
    "kw": "origin alternative mac, graphpad prism alternative free, scientific plotting software, curve fitting"
   },
   "zh": {
    "title": "Plotsmith：免费开源的科研绘图与曲线拟合软件（Origin 替代，支持 Mac）",
    "short": "科研绘图",
-   "line": "粘贴数据就能画出带误差棒和拟合曲线的论文配图，导出矢量 PDF。可以替代 Origin 和 GraphPad Prism 的常用功能。"
+   "line": "打开 Excel 或粘贴数据，就能画出带误差棒、拟合曲线和组间比较的论文配图，导出矢量 PDF。可以替代 Origin 和 GraphPad Prism 的常用功能。"
   }
  },
  {
@@ -38,13 +38,13 @@
   "en": {
    "title": "Qualsmith: free qualitative data analysis software, an NVivo alternative for Mac and Windows",
    "short": "Interviews and qualitative coding",
-   "line": "Code interviews and focus groups, build a codebook, compare coders and export quotes. A free alternative to NVivo, ATLAS.ti and MAXQDA.",
+   "line": "Code interviews and focus groups from Word, PDF or subtitle files, build a codebook, compare coders and export quotes. A free alternative to NVivo, ATLAS.ti and MAXQDA.",
    "kw": "nvivo alternative free, qualitative data analysis software, code interviews, cohen's kappa coders"
   },
   "zh": {
    "title": "Qualsmith：免费开源的质性分析与访谈编码软件（NVivo 替代，支持 Mac）",
    "short": "访谈与质性编码",
-   "line": "给访谈和焦点小组编码、建立码本、比较编码者、导出引文。可以替代 NVivo、ATLAS.ti 和 MAXQDA。"
+   "line": "导入 Word、PDF 或字幕，给访谈和焦点小组编码、建立码本、比较编码者、导出引文。可以替代 NVivo、ATLAS.ti 和 MAXQDA。"
   }
  },
  {
@@ -102,13 +102,13 @@
   "en": {
    "title": "Tidysmith: free data cleaning for messy CSV and Excel files, an OpenRefine alternative",
    "short": "Data cleaning",
-   "line": "Fix messy spreadsheets with steps you can see, undo and reuse. A light alternative to OpenRefine and Power Query.",
+   "line": "Fix messy spreadsheets and join two tables, with steps you can see, undo and reuse. A light alternative to OpenRefine and Power Query.",
    "kw": "openrefine alternative, clean csv, data cleaning software, excel cleaning mac"
   },
   "zh": {
    "title": "Tidysmith：免费开源的数据清洗软件（CSV、Excel，OpenRefine 替代）",
    "short": "数据清洗",
-   "line": "用看得见、能撤销、能重复使用的步骤整理混乱的表格。OpenRefine 和 Power Query 的轻量替代。"
+   "line": "用看得见、能撤销、能重复使用的步骤整理混乱的表格、合并两张表。OpenRefine 和 Power Query 的轻量替代。"
   }
  },
  {
@@ -118,13 +118,13 @@
   "en": {
    "title": "Tracesmith: free plot digitizer to extract data from chart images, offline",
    "short": "Numbers from chart images",
-   "line": "Turn a figure from a paper back into numbers. An offline alternative to WebPlotDigitizer and Engauge.",
+   "line": "Turn a figure from a paper back into numbers: curves, scatter plots and bar charts. An offline alternative to WebPlotDigitizer and Engauge.",
    "kw": "plot digitizer, webplotdigitizer alternative, extract data from graph image, graph digitizer mac"
   },
   "zh": {
    "title": "Tracesmith：免费开源的图表取数软件，从图片中提取数据（WebPlotDigitizer 替代）",
    "short": "从图表图片取数",
-   "line": "把论文里的图还原成数字，离线使用。可以替代 WebPlotDigitizer 和 GetData。"
+   "line": "把论文里的曲线、散点和柱状图还原成数字，离线使用。可以替代 WebPlotDigitizer 和 GetData。"
   }
  },
  {
@@ -152,13 +152,13 @@
   "en": {
    "title": "Maestro: free AI game music tool that performs scores with real instruments (MCP)",
    "short": "Game music",
-   "line": "Your AI assistant writes the score, Maestro performs it like people play: mix, stems, MIDI and sheet music for your game.",
+   "line": "Your AI assistant writes the score, Maestro performs it like people play: mix, stems, seamless loops, MIDI and sheet music for your game.",
    "kw": "ai game music, game music generator with stems, mcp music server, midi humanizer"
   },
   "zh": {
    "title": "Maestro：免费开源的 AI 游戏配乐工具，导出分轨、MIDI 和五线谱",
    "short": "游戏配乐",
-   "line": "AI 助手写谱，Maestro 像真人一样演奏，导出混音、分轨、MIDI 和五线谱。"
+   "line": "AI 助手写谱，Maestro 像真人一样演奏，导出混音、分轨、无缝循环、MIDI 和五线谱。"
   }
  },
  {
