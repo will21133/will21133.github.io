@@ -49,6 +49,7 @@
  },
  {
   "id": "powersmith",
+  "online": "/powersmith/online/",
   "name": "Powersmith",
   "category": "ScienceApplication",
   "en": {

@@ -21,8 +21,8 @@ const write = (path, text) => { const f = join(OUT, path); mkdirSync(dirname(f),
 const raw = (id, path) => `https://raw.githubusercontent.com/${OWNER}/${id}/main/${path}`;
 
 const T = {
-  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', star: 'Useful? A star on GitHub helps others find it', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', mac: 'Mac, Apple silicon and Intel', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', arm: 'Files for Windows and Linux on ARM are on the releases page.', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.', play: 'Try it in the browser' },
-  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', star: '觉得有用？在 GitHub 点个星，能让更多人看到', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', mac: 'Mac，Apple 和 Intel 芯片通用', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', arm: 'ARM 芯片的 Windows 和 Linux 版在 GitHub 发布页。', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。', play: '在线试玩' },
+  en: { lang: 'en', home: 'Free research software', all: 'All tools', download: 'Download', source: 'Source code on GitHub', star: 'Useful? A star on GitHub helps others find it', other: '中文', mac1: 'Mac, Apple silicon', mac2: 'Mac, Intel', mac: 'Mac, Apple silicon and Intel', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', arm: 'Files for Windows and Linux on ARM are on the releases page.', version: 'Version', more: 'Other tools', free: 'Free, open source, works offline.', unsigned: 'The apps are not signed with a paid certificate. Mac: the first time, open System Settings → Privacy & Security and choose Open Anyway. Windows: More info → Run anyway.', issues: 'Report a problem', none: 'Installers will follow.', play: 'Try it in the browser', online: 'Use it in the browser' },
+  zh: { lang: 'zh-CN', home: '免费科研软件', all: '全部工具', download: '下载', source: 'GitHub 源代码', star: '觉得有用？在 GitHub 点个星，能让更多人看到', other: 'English', mac1: 'Mac，Apple 芯片', mac2: 'Mac，Intel 芯片', mac: 'Mac，Apple 和 Intel 芯片通用', win: 'Windows 10 / 11', deb: 'Ubuntu 22.04+ (.deb)', appimage: 'Linux (AppImage)', arm: 'ARM 芯片的 Windows 和 Linux 版在 GitHub 发布页。', version: '版本', more: '其他工具', free: '免费、开源、离线使用。', unsigned: '安装包没有付费签名。Mac 第一次打开时，请到“系统设置 → 隐私与安全性”点“仍要打开”；Windows 请点“更多信息 → 仍要运行”。', issues: '反馈问题', none: '安装包即将发布。', play: '在线试玩', online: '在线使用' },
 };
 
 /** README without its own heading, badges and links to the other projects: the page has these itself. */
@@ -47,13 +47,16 @@ async function html(md, id, dir) {
   let h = await r.text();
   const abs = (u) => (/^(https?:|#|mailto:)/.test(u) ? u : new URL(u, `https://x/${dir}`).pathname.slice(1));
   const imgs = [];
+  // Links to recordings become players
+  const sounds = [];
+  h = h.replace(/<a [^>]*href="([^"]+\.m4a)"[^>]*>[^<]*<\/a>/g, (m, u) => { const p = abs(u.replace(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:blob|raw)\/main\//, '/')); sounds.push(p); return `<audio controls preload="none" src="/audio/${id}/${p.split('/').pop()}"></audio>`; });
   h = h.replace(/<a [^>]*href="([^"]+)"[^>]*>(<img [^>]*>)<\/a>/g, (m, u, img) => (/camo|raw\.githubusercontent|^[^h]/.test(u) || u.includes('/blob/') ? img : m));
   h = h.replace(/(<img [^>]*?)src="([^"]+)"/g, (m, a, u) => { const k = u.replace(new RegExp(`^https://(github\\.com/${OWNER}/${id}/(raw|blob)/main|raw\\.githubusercontent\\.com/${OWNER}/${id}/main)/`), ''); if (/^https?:/.test(k)) return m; const p = abs(k); imgs.push(p); return `${a}loading="lazy" src="/img/${id}/${p.split('/').pop()}"`; });
   h = h.replace(/href="([^"]+)"/g, (m, u) => (/^(https?:|#|mailto:|\/img)/.test(u) ? m : `href="https://github.com/${OWNER}/${id}/blob/main/${abs(u)}"`));
   const seen = new Set();
   h = h.replace(/<h([1-4])([^>]*)>([\s\S]*?)<\/h\1>/g, (m, n, a, t) => { let s = t.replace(/<[^>]+>/g, '').toLowerCase().replace(/&[a-z]+;/g, '').replace(/[^\p{L}\p{N}\s-]/gu, '').trim().replace(/\s/g, '-'); while (seen.has(s)) s += '-1'; seen.add(s); return `<h${n} id="${s}">${t}</h${n}>`; });
   h = h.replace(/<table/g, '<div class="scroll"><table').replace(/<\/table>/g, '</table></div>');
-  return { h, imgs };
+  return { h, imgs, sounds };
 }
 
 const CSS = readFileSync('style.css', 'utf8');
@@ -107,7 +110,8 @@ for (const x of tools) {
     if (!r) throw new Error(`${x.id}: no ${file}`);
     const b = body(await r.text());
     const dir = file.includes('/') ? 'docs/' : '';
-    const { h, imgs } = await html(b.md, x.id, dir);
+    const { h, imgs, sounds } = await html(b.md, x.id, dir);
+    for (const p of sounds) { const a = await get(raw(x.id, p)); if (!a) throw new Error(`${x.id}: no recording ${p}`); mkdirSync(join(OUT, 'audio', x.id), { recursive: true }); writeFileSync(join(OUT, 'audio', x.id, p.split('/').pop()), Buffer.from(await a.arrayBuffer())); }
     const shot = b.shot ? new URL(b.shot.src, `https://x/${dir}`).pathname.slice(1) : null;
     for (const p of new Set([...imgs, ...(shot ? [shot] : [])])) { const i = await get(raw(x.id, p)); if (i) writeFileSync(join(OUT, 'img', x.id, p.split('/').pop()), Buffer.from(await i.arrayBuffer())); else console.warn(`${x.id}: no image ${p}`); }
     x[l] = { ...x[l], html: h, faq: faq(b.md), shot: shot ? { src: `/img/${x.id}/${shot.split('/').pop()}`, alt: b.shot.alt } : null };
@@ -115,7 +119,7 @@ for (const x of tools) {
   console.log(x.id, x.version, Object.values(x.files).filter(Boolean).length, 'installers', x.en.faq.length, 'questions');
 }
 
-const urls = tools.filter((x) => x.play).map((x) => ({ path: x.play, date: x.date }));
+const urls = tools.filter((x) => x.play || x.online).map((x) => ({ path: x.play ?? x.online, date: x.date }));
 for (const l of ['en', 'zh']) {
   const t = T[l];
   const base = l === 'zh' ? '/zh/' : '/';
@@ -129,7 +133,7 @@ for (const l of ['en', 'zh']) {
     write(`${path.slice(1)}index.html`, page(l, {
       path, title: c.title, desc: `${c.line} ${t.free}`, kw: c.kw, ld: [app, ...qa], alt: { en: `/${x.id}/`, zh: `/zh/${x.id}/` }, image: c.shot?.src,
       main: `<section class="hero"><img class="icon" src="/img/${x.id}/${x.iconFile}" width="72" height="72" alt=""><div><h1>${esc(x.name)}</h1><p class="lead">${esc(c.line)}</p></div></section>
-<section class="get" id="get">${links.length ? `<div class="buttons">${x.play ? `<a class="btn play" href="${x.play}${l === 'zh' ? '?lang=zh' : ''}">${t.play}</a>` : ''}${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small"><a href="https://github.com/${OWNER}/${x.id}">☆ ${t.star}</a></p><p class="small">${x.arm ? `${t.arm} ` : ''}${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
+<section class="get" id="get">${links.length ? `<div class="buttons">${x.play ? `<a class="btn play" href="${x.play}${l === 'zh' ? '?lang=zh' : ''}">${t.play}</a>` : ''}${x.online ? `<a class="btn play" href="${x.online}${l === 'zh' ? '?lang=zh' : ''}">${t.online}</a>` : ''}${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small"><a href="https://github.com/${OWNER}/${x.id}">☆ ${t.star}</a></p><p class="small">${x.arm ? `${t.arm} ` : ''}${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
 ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : ''}
 <article>${c.html}</article>
 <section class="more"><h2>${t.more}</h2><ul>${tools.filter((y) => y !== x).map((y) => `<li><a href="${base}${y.id}/">${esc(y.name)}</a> ${esc(y[l].short)}</li>`).join('')}</ul></section>`,

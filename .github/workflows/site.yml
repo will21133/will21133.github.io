@@ -38,6 +38,13 @@ jobs:
           path: orbitdeck
       - run: npm ci --ignore-scripts --no-audit --no-fund && npm run web && mkdir -p ../public/orbitdeck/play && cp -R dist-web/. ../public/orbitdeck/play/
         working-directory: orbitdeck
+      # The tools that also run in the browser: "online" in tools.json
+      - run: |
+          for id in $(node -p "JSON.parse(require('fs').readFileSync('tools.json','utf8')).filter((x) => x.online).map((x) => x.id).join(' ')"); do
+            git clone -q --depth 1 "https://github.com/will21133/$id" "online-$id"
+            (cd "online-$id" && npm ci --ignore-scripts --no-audit --no-fund && npm run online)
+            mkdir -p "public/$id/online" && cp -R "online-$id/dist-online/." "public/$id/online/"
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
