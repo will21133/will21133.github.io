@@ -1,6 +1,7 @@
 [
  {
   "id": "plotsmith",
+  "online": "/plotsmith/online/",
   "name": "Plotsmith",
   "category": "ScienceApplication",
   "en": {
@@ -17,6 +18,7 @@
  },
  {
   "id": "semsmith",
+  "online": "/semsmith/online/",
   "name": "Semsmith",
   "category": "ScienceApplication",
   "en": {
@@ -33,6 +35,7 @@
  },
  {
   "id": "qualsmith",
+  "online": "/qualsmith/online/",
   "name": "Qualsmith",
   "category": "ScienceApplication",
   "en": {
@@ -66,6 +69,7 @@
  },
  {
   "id": "doesmith",
+  "online": "/doesmith/online/",
   "name": "DOEsmith",
   "category": "ScienceApplication",
   "en": {
@@ -82,6 +86,7 @@
  },
  {
   "id": "effismith",
+  "online": "/effismith/online/",
   "name": "Effismith",
   "category": "BusinessApplication",
   "en": {
@@ -98,6 +103,7 @@
  },
  {
   "id": "tidysmith",
+  "online": "/tidysmith/online/",
   "name": "Tidysmith",
   "category": "UtilitiesApplication",
   "en": {
@@ -114,6 +120,7 @@
  },
  {
   "id": "tracesmith",
+  "online": "/tracesmith/online/",
   "name": "Tracesmith",
   "category": "UtilitiesApplication",
   "en": {

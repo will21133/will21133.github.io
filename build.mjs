@@ -139,9 +139,9 @@ ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : '
 <section class="more"><h2>${t.more}</h2><ul>${tools.filter((y) => y !== x).map((y) => `<li><a href="${base}${y.id}/">${esc(y.name)}</a> ${esc(y[l].short)}</li>`).join('')}</ul></section>`,
     }));
   }
-  const list = (ts) => `<ul class="tools">${ts.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/${x.iconFile}" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em><span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`;
+  const list = (ts) => `<ul class="tools">${ts.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/${x.iconFile}" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em>${x.online || x.play ? `<i>${x.online ? t.online : t.play}</i>` : ''}<span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`;
   const h1 = l === 'zh' ? '给学生和研究者的免费软件' : 'Free software for students and researchers';
-  const lead = l === 'zh' ? '用来替代昂贵或老旧的科研软件。Mac 和 Windows 都能用，离线运行，开源，还可以通过 MCP 让 Claude 等 AI 助手直接操作。' : 'Open-source replacements for expensive or ageing research software. They run on Mac and Windows, work offline, and AI assistants such as Claude can use them through MCP.';
+  const lead = l === 'zh' ? '用来替代昂贵或老旧的科研软件。打开网页就能用，也可以下载 Mac 和 Windows 版离线使用。开源，数据不上传。桌面版还可以通过 MCP 让 Claude 等 AI 助手直接操作。' : 'Open-source replacements for expensive or ageing research software. Use them in the browser, or install them on Mac and Windows and work offline. Your data is not uploaded. AI assistants such as Claude can use the installed versions through MCP.';
   urls.push({ path: base, date: null });
   write(`${base.slice(1)}index.html`, page(l, {
     path: base, title: l === 'zh' ? '免费开源的科研软件：绘图、统计、质性分析、数据清洗（Mac 和 Windows）' : 'Free, open-source research software for Mac and Windows', desc: lead, alt: { en: '/', zh: '/zh/' }, image: '/img/plotsmith/screenshot.jpg',

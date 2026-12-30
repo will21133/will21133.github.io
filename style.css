@@ -30,6 +30,7 @@ blockquote{margin:16px 0;padding:2px 18px;border-left:1px solid var(--line);colo
 .tools a{display:flex;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .tools img{flex:none;border-radius:10px;margin-top:3px}
 .tools b{font-size:18px}.tools em{font-style:normal;color:var(--soft);margin-left:10px}
+.tools i{display:inline-block;margin-left:10px;padding:1px 9px;border-radius:99px;font-style:normal;font-size:13px;color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .tools span>span{display:block;color:var(--soft)}
 .tools a:hover b{color:var(--accent)}
 .more ul{list-style:none;padding:0;columns:2 300px}.more li{padding:4px 0;color:var(--soft);break-inside:avoid}
