@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -49,5 +50,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      # GitHub sometimes lists the uploaded files only after some seconds, and the next step does not wait
+      - run: |
+          for i in $(seq 30); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -q '.artifacts[].name' | grep -qx github-pages && exit 0
+            sleep 3
+          done
+          echo "The uploaded files did not appear" && exit 1
+        env:
+          GH_TOKEN: ${{ github.token }}
       - id: deploy
         uses: actions/deploy-pages@v4
