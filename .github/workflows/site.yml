@@ -31,6 +31,13 @@ jobs:
       - run: node build.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      # The page on which Orbitdeck can be tried
+      - uses: actions/checkout@v5
+        with:
+          repository: will21133/orbitdeck
+          path: orbitdeck
+      - run: npm ci --ignore-scripts --no-audit --no-fund && npm run web && mkdir -p ../public/orbitdeck/play && cp -R dist-web/. ../public/orbitdeck/play/
+        working-directory: orbitdeck
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

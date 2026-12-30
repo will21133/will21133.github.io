@@ -194,7 +194,8 @@
   }
  },
   {
-    "id": "orbitdeck", "other": true,
+    "id": "orbitdeck",
+    "play": "/orbitdeck/play/", "other": true,
     "name": "Orbitdeck",
     "category": "UtilitiesApplication",
     "readmeZh": "README.zh-CN.md",
