@@ -102,6 +102,22 @@
   }
  },
  {
+  "id": "setsmith",
+  "name": "Setsmith",
+  "category": "ScienceApplication",
+  "en": {
+   "title": "Setsmith: free fsQCA software for Mac and Windows, with NCA and the configuration table",
+   "short": "Qualitative comparative analysis (fsQCA)",
+   "line": "Which combinations of conditions lead to an outcome? Calibration, necessity and NCA, truth table, and the finished configuration table. Same numbers as the R packages QCA and NCA.",
+   "kw": "fsqca software mac, fsqca alternative, qualitative comparative analysis software, nca necessary condition analysis"
+  },
+  "zh": {
+   "title": "Setsmith：免费开源的 fsQCA 定性比较分析软件（支持 Mac，含 NCA 和组态表）",
+   "short": "定性比较分析（fsQCA）",
+   "line": "从校准、必要性、NCA、真值表，一直做到论文里的组态表，不用写代码。结果与 R 软件包 QCA 和 NCA 一致。"
+  }
+ },
+ {
   "id": "tidysmith",
   "online": "/tidysmith/online/",
   "name": "Tidysmith",
