@@ -154,7 +154,11 @@ ${list(tools.filter((x) => x.other))}`,
 }
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>${SITE}${u.path}</loc>${u.date ? `<lastmod>${u.date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
-write('llms.txt', `# Free research software by ${OWNER}\n\n> Free, open-source desktop programs for research on macOS and Windows. They work offline, and each has an MCP server so that AI assistants can operate it.\n\n## Programs\n\n${tools.map((x) => `- [${x.name}](${SITE}/${x.id}/): ${x.en.line} Source and installers: https://github.com/${OWNER}/${x.id}`).join('\n')}\n`);
+write('llms.txt', `# Free research software by ${OWNER}\n\n> Free, open-source programs for research. Those marked “browser” run on a web page without installing anything, and the data stay on the computer. All can be installed on macOS, Windows and Linux; the installed versions work offline and have an MCP server so that AI assistants can operate them.\n\n## Programs\n\n${tools.map((x) => `- [${x.name}](${SITE}/${x.id}/): ${x.en.line}${x.online ? ` Browser: ${SITE}${x.online}` : ''} Source and installers: https://github.com/${OWNER}/${x.id}`).join('\n')}\n`);
 write('404.html', page('en', { path: '/404.html', title: 'Page not found', desc: 'Page not found', ld: [], alt: { en: '/', zh: '/zh/' }, main: '<section class="intro"><h1>There is no page here</h1><p class="lead"><a href="/">See all tools</a> · <a href="/zh/">查看全部工具</a></p></section>' }));
 write('.nojekyll', '');
+// Bing, Yandex, Seznam and Naver take changed pages by IndexNow; the file proves that the site is ours. The key is public.
+const INDEXNOW = '6caa3cae569f54cba7edfb19c97d4862';
+write(`${INDEXNOW}.txt`, INDEXNOW);
+write('indexnow.json', JSON.stringify({ host: SITE.slice(8), key: INDEXNOW, keyLocation: `${SITE}/${INDEXNOW}.txt`, urlList: urls.map((u) => SITE + u.path) }));
 console.log(urls.length, 'pages');

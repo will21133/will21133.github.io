@@ -61,3 +61,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - id: deploy
         uses: actions/deploy-pages@v4
+      # Tell the search engines that support IndexNow; a failure there must not fail the site
+      - run: |
+          sleep 20
+          curl -sS -o /dev/null -w "IndexNow: %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' --data @public/indexnow.json https://api.indexnow.org/indexnow || true
