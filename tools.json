@@ -218,6 +218,24 @@
   }
  },
   {
+  "id": "slimsmith",
+  "other": true,
+  "name": "Slimsmith",
+  "category": "UtilitiesApplication",
+  "readmeZh": "README.zh-CN.md",
+  "en": {
+   "title": "Slimsmith: see what Claude Code and Codex chats take on your disk, and shrink old ones",
+   "short": "Smaller AI chats",
+   "line": "Claude Code and Codex keep every screenshot of every chat. Slimsmith keeps each one once and lets the system compress the rest. As long as the picture folder stays, every chat can be restored byte for byte.",
+   "kw": "claude code disk space, .claude folder size, codex sessions large, shrink claude code chats"
+  },
+  "zh": {
+   "title": "Slimsmith：给 Claude Code 和 Codex 的旧聊天瘦身，腾出硬盘空间",
+   "short": "AI 聊天瘦身",
+   "line": "Claude Code 和 Codex 会留下每次聊天的全部截图。Slimsmith 每张只留一份，其余交给系统压缩，什么都不删；只要图片文件夹还在，每个聊天都能逐字节还原。"
+  }
+ },
+ {
     "id": "orbitdeck",
     "play": "/orbitdeck/play/", "other": true,
     "name": "Orbitdeck",
