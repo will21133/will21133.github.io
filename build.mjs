@@ -148,7 +148,7 @@ ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : '
     ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE}${base}${x.id}/` })) }],
     main: `<section class="intro"><h1>${h1}</h1><p class="lead">${lead}</p></section>
 ${list(tools.filter((x) => !x.other))}
-<h2 class="group">${l === 'zh' ? '其他：做游戏的工具、终端和 AI 聊天瘦身' : 'Also: for making games, a terminal, and smaller AI chats'}</h2>
+<h2 class="group">${l === 'zh' ? '其他：做游戏的工具、终端和 AI 工具占用清理' : 'Also: for making games, a terminal, and disk space back from AI tools'}</h2>
 ${list(tools.filter((x) => x.other))}`,
   }));
 }

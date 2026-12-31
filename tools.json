@@ -224,15 +224,15 @@
   "category": "UtilitiesApplication",
   "readmeZh": "README.zh-CN.md",
   "en": {
-   "title": "Slimsmith: see what Claude Code and Codex chats take on your disk, and shrink old ones",
-   "short": "Smaller AI chats",
-   "line": "Claude Code and Codex keep every screenshot of every chat. Slimsmith keeps each one once and lets the system compress the rest. As long as the picture folder stays, every chat can be restored byte for byte.",
-   "kw": "claude code disk space, .claude folder size, codex sessions large, shrink claude code chats"
+   "title": "Slimsmith: get disk space back from Claude Code and Codex: old chats and project copies",
+   "short": "Disk space from AI tools",
+   "line": "Shrinks old Claude Code and Codex chats without deleting anything, and finds the copies of your projects these tools leave behind, with what exists only there.",
+   "kw": "claude code disk space, .claude folder size, claude code worktrees cleanup, codex sessions large, shrink claude code chats"
   },
   "zh": {
-   "title": "Slimsmith：给 Claude Code 和 Codex 的旧聊天瘦身，腾出硬盘空间",
-   "short": "AI 聊天瘦身",
-   "line": "Claude Code 和 Codex 会留下每次聊天的全部截图。Slimsmith 每张只留一份，其余交给系统压缩，什么都不删；只要图片文件夹还在，每个聊天都能逐字节还原。"
+   "title": "Slimsmith：清理 Claude Code 和 Codex 占用的硬盘空间，旧聊天瘦身、找出多余的项目副本",
+   "short": "AI 工具占用清理",
+   "line": "给 Claude Code 和 Codex 的旧聊天瘦身，聊天一条不删；再找出它们留下的项目副本，告诉你哪些里面有别处没有的东西。"
   }
  },
  {
