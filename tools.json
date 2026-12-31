@@ -7,13 +7,13 @@
   "en": {
    "title": "Plotsmith: free scientific plotting and curve fitting for Mac and Windows",
    "short": "Scientific figures",
-   "line": "Publication-ready figures from Excel files or pasted data: error bars, curve fits, heat maps, tests between groups up to two-way ANOVA. A free alternative to Origin and GraphPad Prism.",
-   "kw": "origin alternative mac, graphpad prism alternative free, scientific plotting software, curve fitting, two-way anova, correlation heat map"
+   "line": "Publication-ready figures from Excel files or pasted data: error bars, curve fits, clustered heat maps, tests between groups up to two-way and mixed ANOVA. A free alternative to Origin and GraphPad Prism.",
+   "kw": "origin alternative mac, graphpad prism alternative free, scientific plotting software, curve fitting, two-way anova, mixed anova, clustered heat map, correlation heat map"
   },
   "zh": {
    "title": "Plotsmith：免费开源的科研绘图与曲线拟合软件（Origin 替代，支持 Mac）",
    "short": "科研绘图",
-   "line": "打开 Excel 或粘贴数据，就能画出带误差棒、拟合曲线、组间比较（含双因素方差分析）的论文配图和热图，导出矢量 PDF。可以替代 Origin 和 GraphPad Prism 的常用功能。"
+   "line": "打开 Excel 或粘贴数据，就能画出带误差棒、拟合曲线、组间比较（含双因素、混合设计方差分析）的论文配图和聚类热图，导出矢量 PDF。可以替代 Origin 和 GraphPad Prism 的常用功能。"
   }
  },
  {
@@ -245,13 +245,13 @@
     "en": {
       "title": "Orbitdeck: free sci-fi terminal and system monitor for Mac, Windows and Linux, for those who miss eDEX-UI",
       "short": "Sci-fi terminal",
-      "line": "A real terminal and system monitor that shows your computer as a star system, a deep sea or a night city, with your AI coding agents as ships in it.",
+      "line": "A real terminal and system monitor that shows your computer as a star system, a deep sea or a night city, with your AI coding agents as ships in it. In the browser it also compares two GitHub accounts.",
       "kw": "edex-ui alternative, sci-fi terminal, system monitor mac, claude code monitor, ai agent dashboard"
     },
     "zh": {
       "title": "Orbitdeck：免费开源的科幻终端和系统监视器（Mac、Windows、Linux，适合怀念 eDEX-UI 的人）",
       "short": "科幻终端",
-      "line": "真正能用的终端和系统监视器，把电脑显示成星系、深海或夜城，AI 编程助手是其中的飞船。"
+      "line": "真正能用的终端和系统监视器，把电脑显示成星系、深海或夜城，AI 编程助手是其中的飞船。网页版还能把两个 GitHub 账号并排比一比。"
     }
   }
 ]
