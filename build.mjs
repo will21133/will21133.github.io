@@ -157,6 +157,8 @@ write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`)
 write('llms.txt', `# Free research software by ${OWNER}\n\n> Free, open-source programs for research. Those marked “browser” run on a web page without installing anything, and the data stay on the computer. All can be installed on macOS, Windows and Linux; the installed versions work offline and have an MCP server so that AI assistants can operate them.\n\n## Programs\n\n${tools.map((x) => `- [${x.name}](${SITE}/${x.id}/): ${x.en.line}${x.online ? ` Browser: ${SITE}${x.online}` : ''} Source and installers: https://github.com/${OWNER}/${x.id}`).join('\n')}\n`);
 write('404.html', page('en', { path: '/404.html', title: 'Page not found', desc: 'Page not found', ld: [], alt: { en: '/', zh: '/zh/' }, main: '<section class="intro"><h1>There is no page here</h1><p class="lead"><a href="/">See all tools</a> · <a href="/zh/">查看全部工具</a></p></section>' }));
 write('.nojekyll', '');
+// Shows Google Search Console that the site is ours; must stay
+write('googleb990765e1ed4d06c.html', 'google-site-verification: googleb990765e1ed4d06c.html');
 // Bing, Yandex, Seznam and Naver take changed pages by IndexNow; the file proves that the site is ours. The key is public.
 const INDEXNOW = '6caa3cae569f54cba7edfb19c97d4862';
 write(`${INDEXNOW}.txt`, INDEXNOW);
