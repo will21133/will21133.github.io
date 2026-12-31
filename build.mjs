@@ -1,6 +1,7 @@
 // Builds the site from the README files and the latest releases of the projects. No dependencies: node build.mjs
 import { mkdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { CHECKED, CHECKS, checksMain } from './checks.mjs';
 
 const OWNER = 'will21133';
 const SITE = `https://${OWNER}.github.io`;
@@ -133,7 +134,7 @@ for (const l of ['en', 'zh']) {
     write(`${path.slice(1)}index.html`, page(l, {
       path, title: c.title, desc: `${c.line} ${t.free}`, kw: c.kw, ld: [app, ...qa], alt: { en: `/${x.id}/`, zh: `/zh/${x.id}/` }, image: c.shot?.src,
       main: `<section class="hero"><img class="icon" src="/img/${x.id}/${x.iconFile}" width="72" height="72" alt=""><div><h1>${esc(x.name)}</h1><p class="lead">${esc(c.line)}</p></div></section>
-<section class="get" id="get">${links.length ? `<div class="buttons">${x.play ? `<a class="btn play" href="${x.play}${l === 'zh' ? '?lang=zh' : ''}">${t.play}</a>` : ''}${x.online ? `<a class="btn play" href="${x.online}${l === 'zh' ? '?lang=zh' : ''}">${t.online}</a>` : ''}${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small"><a href="https://github.com/${OWNER}/${x.id}">☆ ${t.star}</a></p><p class="small">${x.arm ? `${t.arm} ` : ''}${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
+<section class="get" id="get">${links.length ? `<div class="buttons">${x.play ? `<a class="btn play" href="${x.play}${l === 'zh' ? '?lang=zh' : ''}">${t.play}</a>` : ''}${x.online ? `<a class="btn play" href="${x.online}${l === 'zh' ? '?lang=zh' : ''}">${t.online}</a>` : ''}${links.map(([k, n]) => `<a class="btn" href="${x.files[k]}">${n}</a>`).join('')}</div><p class="small">${t.version} ${x.version} · ${x.date} · <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a> · <a href="https://github.com/${OWNER}/${x.id}/issues">${t.issues}</a></p><p class="small"><a href="https://github.com/${OWNER}/${x.id}">☆ ${t.star}</a></p>${CHECKED.has(x.id) ? `<p class="small"><a href="${base}checks/">${CHECKS[l].link}</a></p>` : ''}<p class="small">${x.arm ? `${t.arm} ` : ''}${t.unsigned}</p>` : `<p>${t.none} <a href="https://github.com/${OWNER}/${x.id}">${t.source}</a></p>`}</section>
 ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : ''}
 <article>${c.html}</article>
 <section class="more"><h2>${t.more}</h2><ul>${tools.filter((y) => y !== x).map((y) => `<li><a href="${base}${y.id}/">${esc(y.name)}</a> ${esc(y[l].short)}</li>`).join('')}</ul></section>`,
@@ -141,12 +142,13 @@ ${c.shot ? `<img class="shot" src="${c.shot.src}" alt="${esc(c.shot.alt)}">` : '
   }
   const list = (ts) => `<ul class="tools">${ts.map((x) => `<li><a href="${base}${x.id}/"><img src="/img/${x.id}/${x.iconFile}" width="44" height="44" alt=""><span><b>${esc(x[l].short)}</b><em>${esc(x.name)}</em>${x.online || x.play ? `<i>${x.online ? t.online : t.play}</i>` : ''}<span>${esc(x[l].line)}</span></span></a></li>`).join('')}</ul>`;
   const h1 = l === 'zh' ? '给学生和研究者的免费软件' : 'Free software for students and researchers';
-  const lead = l === 'zh' ? '用来替代昂贵或老旧的科研软件。打开网页就能用，也可以下载 Mac 和 Windows 版离线使用。开源，数据不上传。桌面版还可以通过 MCP 让 Claude 等 AI 助手直接操作。' : 'Open-source replacements for expensive or ageing research software. Use them in the browser, or install them on Mac and Windows and work offline. Your data is not uploaded. AI assistants such as Claude can use the installed versions through MCP.';
-  urls.push({ path: base, date: null });
+  const lead = l === 'zh' ? '用来做论文配图、统计、访谈编码和数据清洗。标着“在线使用”的打开网页就能用，也可以下载 Mac、Windows、Linux 版离线使用。开源，数据不上传。桌面版还可以通过 MCP 让 Claude 等 AI 助手直接操作。' : 'Figures, statistics, interview coding and data cleaning. Those marked “Use it in the browser” need no installation; all can be installed and used offline. Open source. Your data is not uploaded. AI assistants such as Claude can use the installed versions through MCP.';
+  urls.push({ path: base, date: null }, { path: `${base}checks/`, date: '2026-12-31' });
+  write(`${base.slice(1)}checks/index.html`, page(l, { path: `${base}checks/`, title: CHECKS[l].title, desc: CHECKS[l].desc, ld: [], alt: { en: '/checks/', zh: '/zh/checks/' }, main: checksMain(l) }));
   write(`${base.slice(1)}index.html`, page(l, {
     path: base, title: l === 'zh' ? '免费开源的科研软件：绘图、统计、质性分析、数据清洗（Mac 和 Windows）' : 'Free, open-source research software for Mac and Windows', desc: lead, alt: { en: '/', zh: '/zh/' }, image: '/img/plotsmith/screenshot.jpg',
     ld: [{ '@context': 'https://schema.org', '@type': 'ItemList', name: h1, itemListElement: tools.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${SITE}${base}${x.id}/` })) }],
-    main: `<section class="intro"><h1>${h1}</h1><p class="lead">${lead}</p></section>
+    main: `<section class="intro"><h1>${h1}</h1><p class="lead">${lead}</p><p><a href="${base}checks/">${CHECKS[l].link}</a></p></section>
 ${list(tools.filter((x) => !x.other))}
 <h2 class="group">${l === 'zh' ? '其他：做游戏的工具、终端和 AI 工具占用清理' : 'Also: for making games, a terminal, and disk space back from AI tools'}</h2>
 ${list(tools.filter((x) => x.other))}`,
