@@ -24,13 +24,13 @@
   "en": {
    "title": "Semsmith: free structural equation modelling (SEM) software for Mac and Windows",
    "short": "Structural equation models",
-   "line": "Draw a path diagram and see estimates and fit at once; test moderation and mediation as with the PROCESS macro. A free alternative to IBM SPSS Amos whose results match lavaan.",
+   "line": "Draw a path diagram and see estimates and fit at once; test moderation and mediation as with the PROCESS macro; ordinal items with WLSMV. A free alternative to IBM SPSS Amos whose results match lavaan.",
    "kw": "amos alternative mac, free sem software, confirmatory factor analysis software, mediation analysis, moderation analysis, process macro alternative"
   },
   "zh": {
    "title": "Semsmith：免费开源的结构方程模型软件（Amos 替代，支持 Mac）",
    "short": "结构方程模型",
-   "line": "画出路径图，马上看到估计值和拟合指标；也能做调节、中介和有调节的中介。可以替代 Amos，结果与 lavaan 一致。"
+   "line": "画出路径图，马上看到估计值和拟合指标；也能做调节、中介和有调节的中介，支持有序选项（WLSMV）。可以替代 Amos，结果与 lavaan 一致。"
   }
  },
  {
